@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lexroom Innovation Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'Inter', system-ui, sans-serif; background: #f5f5f7; color: #1a1a1a; min-height: 100vh; }
+  body { padding: 32px 16px 64px; }
+  .container { max-width: 720px; margin: 0 auto; }
+
+  /* Header */
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  .counter { font-size: 0.95rem; color: #6b7280; cursor: pointer; user-select: none; padding: 4px 8px; border-radius: 6px; transition: background 0.15s; }
+  .counter:hover { background: rgba(0,0,0,0.04); }
+
+  /* Banner fallback */
+  .banner { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 12px 16px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem; line-height: 1.5; }
+  .banner strong { display: block; margin-bottom: 4px; }
+
+  /* Card-like containers */
+  .panel {
+    background: rgba(255,255,255,0.7);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    margin-bottom: 16px;
+  }
+
+  /* API key */
+  .apikey-row { display: flex; gap: 8px; align-items: center; }
+  .apikey-row label { font-size: 0.85rem; color: #6b7280; flex-shrink: 0; }
+  .apikey-row input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1); background: white; font-family: inherit; font-size: 0.9rem; }
+  .apikey-row input:focus { outline: none; border-color: #1a1a1a; }
+  .btn-secondary { padding: 9px 14px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.12); background: white; cursor: pointer; font-family: inherit; font-size: 0.85rem; transition: all 0.15s; }
+  .btn-secondary:hover:not(:disabled) { background: #f5f5f7; }
+  .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Form */
+  form { display: flex; flex-direction: column; gap: 12px; }
+  form input[type="text"], form textarea {
+    width: 100%; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.1); background: white;
+    font-family: inherit; font-size: 0.95rem; resize: vertical;
+  }
+  form input[type="text"]:focus, form textarea:focus { outline: none; border-color: #1a1a1a; }
+  form textarea { min-height: 90px; }
+  .form-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .char-count { font-size: 0.8rem; color: #6b7280; }
+  .char-count.over { color: #dc2626; }
+  .btn-primary {
+    padding: 10px 18px; border-radius: 8px; border: 1px solid #1a1a1a;
+    background: #1a1a1a; color: white; cursor: pointer;
+    font-family: inherit; font-size: 0.9rem; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px; transition: all 0.15s;
+  }
+  .btn-primary:hover:not(:disabled) { background: white; color: #1a1a1a; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Spinner */
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  .btn-primary:hover .spinner { border-color: rgba(26,26,26,0.3); border-top-color: #1a1a1a; }
+  .spinner.visible { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Stats + filters */
+  .stats-row { font-size: 0.85rem; color: #6b7280; margin-bottom: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-btn {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.1);
+    background: white; cursor: pointer; font-family: inherit; font-size: 0.85rem;
+    transition: all 0.15s; color: #4b5563;
+  }
+  .filter-btn:hover { border-color: rgba(0,0,0,0.25); }
+  .filter-btn.active { background: #1a1a1a; color: white; border-color: #1a1a1a; }
+  .filter-btn[data-area="Prodotto"].active { background: #047857; border-color: #047857; }
+  .filter-btn[data-area="GTM"].active { background: #1d4ed8; border-color: #1d4ed8; }
+  .filter-btn[data-area="Operations"].active { background: #c2410c; border-color: #c2410c; }
+  .filter-btn[data-area="Cultura"].active { background: #6d28d9; border-color: #6d28d9; }
+
+  /* Ideas list */
+  .ideas-list { display: flex; flex-direction: column; gap: 14px; }
+  .idea-card {
+    background: rgba(255,255,255,0.7);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: 14px; padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    animation: fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .idea-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+  .idea-name { font-weight: 600; font-size: 0.95rem; }
+  .idea-text { font-size: 0.95rem; line-height: 1.5; color: #1a1a1a; white-space: pre-wrap; word-wrap: break-word; }
+  .idea-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+  .idea-time { font-size: 0.8rem; color: #6b7280; }
+  .retry-btn { font-size: 0.75rem; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.15); background: white; cursor: pointer; font-family: inherit; }
+  .retry-btn:hover { background: #f5f5f7; }
+
+  /* Badges */
+  .badge { font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .badge-Prodotto { background: #10b98122; color: #047857; }
+  .badge-GTM { background: #3b82f622; color: #1d4ed8; }
+  .badge-Operations { background: #f9731622; color: #c2410c; }
+  .badge-Cultura { background: #8b5cf622; color: #6d28d9; }
+  .badge-NonClassificato { background: #9ca3af33; color: #4b5563; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 40px 16px; color: #6b7280; font-size: 0.95rem; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: rgba(255,255,255,0.95);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+    border-radius: 14px; padding: 22px; max-width: 380px; width: 100%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  }
+  .modal h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .modal p { font-size: 0.9rem; color: #4b5563; margin-bottom: 18px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn-danger { padding: 9px 14px; border-radius: 8px; border: 1px solid #dc2626; background: #dc2626; color: white; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  /* Mobile */
+  @media (max-width: 540px) {
+    body { padding: 20px 12px 48px; }
+    h1 { font-size: 1.35rem; }
+    .apikey-row { flex-wrap: wrap; }
+    .apikey-row input { width: 100%; }
+    .filters { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+    .filter-btn { flex-shrink: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Lexroom Innovation Board</h1>
+    <div class="counter" id="counter" title="Doppio click per resettare tutte le idee">0 idee raccolte</div>
+  </header>
+
+  <div id="banner" class="banner" style="display:none;">
+    <strong>Storage non disponibile</strong>
+    I dati non possono essere salvati. Apri la webapp da un URL pubblicato (Artifact / GitHub Pages / Vercel), non da file locale.
+  </div>
+
+  <div class="panel">
+    <div class="apikey-row">
+      <label for="apikey">API key Anthropic</label>
+      <input type="password" id="apikey" placeholder="sk-ant-..." autocomplete="off" />
+      <button type="button" class="btn-secondary" id="remove-key">Rimuovi chiave</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <form id="idea-form">
+      <input type="text" id="nome" maxlength="50" placeholder="Il tuo nome (default: Anonimo)" />
+      <textarea id="idea" maxlength="500" placeholder="Scrivi la tua idea..." required></textarea>
+      <div class="form-footer">
+        <span class="char-count" id="char-count">0 / 500</span>
+        <button type="submit" class="btn-primary" id="submit-btn">
+          <span>Pubblica idea</span>
+          <span class="spinner" id="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="stats-row" id="stats">0 Prodotto · 0 GTM · 0 Operations · 0 Cultura</div>
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-area="all">Tutti</button>
+    <button class="filter-btn" data-area="Prodotto">Prodotto</button>
+    <button class="filter-btn" data-area="GTM">GTM</button>
+    <button class="filter-btn" data-area="Operations">Operations</button>
+    <button class="filter-btn" data-area="Cultura">Cultura</button>
+  </div>
+
+  <div class="ideas-list" id="ideas-list"></div>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Cancellare tutte le idee?</h3>
+    <p>L'azione non è reversibile. Le idee salvate in locale verranno eliminate.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="modal-cancel">Annulla</button>
+      <button class="btn-danger" id="modal-confirm">Cancella tutto</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const IDEAS_KEY = 'lexroom_innovation_ideas';
+  const APIKEY_KEY = 'lexroom_anthropic_api_key';
+  const MODEL = 'claude-haiku-4-5';
+  const AREAS = ['Prodotto', 'GTM', 'Operations', 'Cultura'];
+
+  // --- Storage check ---
+  const storageAvailable = (() => {
+    try {
+      localStorage.setItem('__test__', '1');
+      localStorage.removeItem('__test__');
+      return true;
+    } catch { return false; }
+  })();
+
+  // --- State ---
+  let ideas = [];
+  let currentFilter = 'all';
+
+  // --- DOM ---
+  const $ = (id) => document.getElementById(id);
+  const banner = $('banner'),
+        apikeyInput = $('apikey'),
+        removeKeyBtn = $('remove-key'),
+        form = $('idea-form'),
+        nomeInput = $('nome'),
+        ideaInput = $('idea'),
+        charCount = $('char-count'),
+        submitBtn = $('submit-btn'),
+        spinner = $('spinner'),
+        counter = $('counter'),
+        stats = $('stats'),
+        filtersWrap = $('filters'),
+        list = $('ideas-list'),
+        modal = $('modal'),
+        modalCancel = $('modal-cancel'),
+        modalConfirm = $('modal-confirm');
+
+  // --- Init ---
+  function init() {
+    if (!storageAvailable) {
+      banner.style.display = 'block';
+      submitBtn.disabled = true;
+      ideaInput.disabled = true;
+      nomeInput.disabled = true;
+      apikeyInput.disabled = true;
+      removeKeyBtn.disabled = true;
+      return;
+    }
+    // API key
+    const savedKey = localStorage.getItem(APIKEY_KEY);
+    if (savedKey) apikeyInput.value = savedKey;
+    // Ideas
+    try {
+      ideas = JSON.parse(localStorage.getItem(IDEAS_KEY)) || [];
+    } catch { ideas = []; }
+    if (ideas.length === 0) seedDemoIdeas();
+    render();
+  }
+
+  function seedDemoIdeas() {
+    const now = Date.now();
+    ideas = [
+      {
+        id: 'demo-1',
+        nome: 'Giulia',
+        idea: 'Aggiungere nella dashboard un widget che mostra le ultime 3 sentenze rilevanti per il dossier aperto, aggiornato in automatico.',
+        area: 'Prodotto', confidence: 92,
+        createdAt: new Date(now - 1000 * 60 * 45).toISOString()
+      },
+      {
+        id: 'demo-2',
+        nome: 'Marco',
+        idea: 'Lanciare una newsletter mensile per studi legali con casi d\'uso reali di automazione legale, per generare lead qualificati.',
+        area: 'GTM', confidence: 88,
+        createdAt: new Date(now - 1000 * 60 * 60 * 3).toISOString()
+      },
+      {
+        id: 'demo-3',
+        nome: 'Anonimo',
+        idea: 'Standardizzare il template di onboarding cliente in Notion così che ogni AM segua gli stessi step nelle prime 2 settimane.',
+        area: 'Operations', confidence: 85,
+        createdAt: new Date(now - 1000 * 60 * 60 * 22).toISOString()
+      }
+    ];
+    saveIdeas();
+  }
+
+  function saveIdeas() {
+    try { localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas)); }
+    catch (e) { console.error('Save failed', e); }
+  }
+
+  // --- Render ---
+  function render() {
+    counter.textContent = `${ideas.length} ${ideas.length === 1 ? 'idea raccolta' : 'idee raccolte'}`;
+    const counts = AREAS.reduce((acc, a) => { acc[a] = 0; return acc; }, {});
+    ideas.forEach(i => { if (counts[i.area] !== undefined) counts[i.area]++; });
+    stats.textContent = AREAS.map(a => `${counts[a]} ${a}`).join(' · ');
+
+    list.innerHTML = '';
+    const filtered = currentFilter === 'all'
+      ? ideas
+      : ideas.filter(i => i.area === currentFilter);
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = ideas.length === 0
+        ? 'Sii il primo a lasciare un\'idea.'
+        : 'Nessuna idea in questa area, ancora.';
+      list.appendChild(empty);
+      return;
+    }
+
+    filtered
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .forEach(i => list.appendChild(renderCard(i)));
+  }
+
+  function renderCard(i) {
+    const card = document.createElement('div');
+    card.className = 'idea-card';
+
+    const head = document.createElement('div');
+    head.className = 'idea-head';
+
+    const name = document.createElement('div');
+    name.className = 'idea-name';
+    name.textContent = i.nome || 'Anonimo';
+
+    const badge = document.createElement('span');
+    const areaClass = i.area === 'Non classificato' ? 'NonClassificato' : i.area;
+    badge.className = `badge badge-${areaClass}`;
+    badge.textContent = i.area;
+
+    head.appendChild(name);
+    head.appendChild(badge);
+
+    const text = document.createElement('div');
+    text.className = 'idea-text';
+    text.textContent = i.idea;
+
+    const meta = document.createElement('div');
+    meta.className = 'idea-meta';
+    const time = document.createElement('span');
+    time.className = 'idea-time';
+    time.textContent = formatDate(i.createdAt);
+    meta.appendChild(time);
+
+    if (i.area === 'Non classificato') {
+      const retry = document.createElement('button');
+      retry.className = 'retry-btn';
+      retry.textContent = 'Riprova classificazione';
+      retry.addEventListener('click', () => retryClassification(i.id, retry));
+      meta.appendChild(retry);
+    }
+
+    card.appendChild(head);
+    card.appendChild(text);
+    card.appendChild(meta);
+    return card;
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    const months = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+    const day = d.getDate();
+    const mon = months[d.getMonth()];
+    const year = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${day} ${mon} ${year}, ${hh}:${mm}`;
+  }
+
+  // --- AI call (isolata) ---
+  async function chiamaClaude(prompt) {
+    const apiKey = apikeyInput.value.trim();
+    if (!apiKey) throw new Error('API key mancante');
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      const txt = await resp.text().catch(() => '');
+      throw new Error(`HTTP ${resp.status}: ${txt.slice(0, 120)}`);
+    }
+    const data = await resp.json();
+    const text = data?.content?.[0]?.text;
+    if (!text) throw new Error('Risposta vuota');
+    return text;
+  }
+
+  function buildPrompt(nome, ideaText) {
+    return `Classifica questa idea di innovazione aziendale in UNA delle 4 categorie:
+- "Prodotto": idee su feature, UX, roadmap di prodotto
+- "GTM": idee su sales, marketing, posizionamento, acquisizione
+- "Operations": idee su processi interni, tooling, automazione
+- "Cultura": idee su persone, team, valori, comunicazione interna
+
+Idea da classificare:
+Autore: ${nome}
+Descrizione: ${ideaText}
+
+Rispondi SOLO con un JSON in questo formato esatto, senza altro testo:
+{"area": "Prodotto" | "GTM" | "Operations" | "Cultura", "confidence": 0-100}`;
+  }
+
+  function parseClassification(rawText) {
+    const match = rawText.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('JSON non trovato');
+    const obj = JSON.parse(match[0]);
+    if (!AREAS.includes(obj.area)) throw new Error('Area non valida');
+    const conf = Number(obj.confidence);
+    return { area: obj.area, confidence: Number.isFinite(conf) ? conf : 0 };
+  }
+
+  // --- Submit ---
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ideaText = ideaInput.value.trim();
+    if (!ideaText) return;
+    const apiKey = apikeyInput.value.trim();
+    if (!apiKey) {
+      apikeyInput.focus();
+      apikeyInput.style.borderColor = '#dc2626';
+      setTimeout(() => apikeyInput.style.borderColor = '', 1200);
+      return;
+    }
+    localStorage.setItem(APIKEY_KEY, apiKey);
+
+    const nome = nomeInput.value.trim() || 'Anonimo';
+    const newIdea = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      nome,
+      idea: ideaText,
+      area: 'Non classificato',
+      confidence: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    setLoading(true);
+    try {
+      const raw = await chiamaClaude(buildPrompt(nome, ideaText));
+      const { area, confidence } = parseClassification(raw);
+      newIdea.area = area;
+      newIdea.confidence = confidence;
+    } catch (err) {
+      console.warn('Classificazione fallita:', err.message);
+    } finally {
+      setLoading(false);
+    }
+
+    ideas.unshift(newIdea);
+    saveIdeas();
+    render();
+    form.reset();
+    updateCharCount();
+  });
+
+  async function retryClassification(id, btn) {
+    const idea = ideas.find(i => i.id === id);
+    if (!idea) return;
+    const apiKey = apikeyInput.value.trim();
+    if (!apiKey) {
+      apikeyInput.focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Classificazione…';
+    try {
+      const raw = await chiamaClaude(buildPrompt(idea.nome, idea.idea));
+      const { area, confidence } = parseClassification(raw);
+      idea.area = area;
+      idea.confidence = confidence;
+      saveIdeas();
+      render();
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Riprova classificazione';
+      console.warn('Retry fallito:', err.message);
+    }
+  }
+
+  function setLoading(loading) {
+    submitBtn.disabled = loading;
+    spinner.classList.toggle('visible', loading);
+    submitBtn.querySelector('span').textContent = loading ? 'Pubblicazione…' : 'Pubblica idea';
+  }
+
+  // --- Char count ---
+  function updateCharCount() {
+    const len = ideaInput.value.length;
+    charCount.textContent = `${len} / 500`;
+    charCount.classList.toggle('over', len >= 500);
+  }
+  ideaInput.addEventListener('input', updateCharCount);
+
+  // --- API key persistence ---
+  apikeyInput.addEventListener('change', () => {
+    const v = apikeyInput.value.trim();
+    if (v) localStorage.setItem(APIKEY_KEY, v);
+  });
+  removeKeyBtn.addEventListener('click', () => {
+    localStorage.removeItem(APIKEY_KEY);
+    apikeyInput.value = '';
+    apikeyInput.focus();
+  });
+
+  // --- Filters ---
+  filtersWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    currentFilter = btn.dataset.area;
+    filtersWrap.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  // --- Reset modal ---
+  counter.addEventListener('dblclick', () => {
+    if (ideas.length === 0) return;
+    modal.classList.add('visible');
+  });
+  modalCancel.addEventListener('click', () => modal.classList.remove('visible'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('visible'); });
+  modalConfirm.addEventListener('click', () => {
+    localStorage.removeItem(IDEAS_KEY);
+    ideas = [];
+    modal.classList.remove('visible');
+    render();
+  });
+
+  // --- Boot ---
+  init();
+  updateCharCount();
+})();
+</script>
+</body>
+</html>
